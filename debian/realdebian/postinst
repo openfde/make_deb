@@ -26,7 +26,7 @@ echo 35 >> /tmp/fde_installing_process
 sudo rm -rf /usr/openfde/waydroid_image.tar
 echo 40 >> /tmp/fde_installing_process
 
-if [ ! -e "/dev/fdeion" ];then
+if [ ! -e "/dev/fdeion" -o ! -e "/dev/ftg340" ];then
 	sudo mkdir /tmp/vendorimg
 	sudo mount /usr/share/waydroid-extra/images/vendor.img /tmp/vendorimg
 	if [ $? != 0 ];then
@@ -34,9 +34,16 @@ if [ ! -e "/dev/fdeion" ];then
 		sudo rm -rf /usr/openfde
 		exit 1
 	fi
-	sudo rm /tmp/vendorimg/etc/vintf/manifest/android.hardware.graphics.allocator@4.0.img.xml 1>/dev/null 2>&1
-	sudo rm /tmp/vendorimg/etc/vintf/manifest/android.hardware.graphics.mapper@4.0-passthrough.img.xml 1>/dev/null 2>&1
-	sudo rm /tmp/vendorimg/etc/init/android.hardware.graphics.allocator@4.0-service.img.rc 1>/dev/null 2>&1
+    if [ ! -e "/dev/fdeion"  ];then
+        sudo rm /tmp/vendorimg/etc/vintf/manifest/android.hardware.graphics.allocator@4.0.img.xml 1>/dev/null 2>&1
+        sudo rm /tmp/vendorimg/etc/vintf/manifest/android.hardware.graphics.mapper@4.0-passthrough.img.xml 1>/dev/null 2>&1
+        sudo rm /tmp/vendorimg/etc/init/android.hardware.graphics.allocator@4.0-service.img.rc 1>/dev/null 2>&1
+    fi
+    if [ ! -e "/dev/ftg340" ];then
+        sudo rm /tmp/vendorimg/etc/vintf/manifest/android.hardware.graphics.mapper@4.0.ftg.xml 1>/dev/null 2>&1
+        sudo rm /tmp/vendorimg/etc/vintf/manifest/android.hardware.graphics.allocator@4.0.ftg.xml 1>/dev/null 2>&1
+        sudo rm /tmp/vendorimg/etc/init/android.hardware.graphics.allocator@4.0-service.ftg.rc 1>/dev/null 2>&1
+    fi
 	sudo umount /tmp/vendorimg
 	sudo rmdir /tmp/vendorimg 
 fi	
