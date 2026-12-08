@@ -69,7 +69,7 @@ if [ "$openfde11" -eq 1 ] && [ "$arm64_only" -eq 1 ]; then
 fi
 
 # keep old behavior: only support 11/14/17 in this block
-if [ "$openfde11" -ne 1 ] && [ "$openfde14" -ne 1 ] && ["$openfde17" -ne 1 ]; then
+if [ "$openfde11" -ne 1 ] && [ "$openfde14" -ne 1 ] && [ "$openfde17" -ne 1 ]; then
     echo "mode must in 14|11|17"
     exit 1
 fi
