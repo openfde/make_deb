@@ -40,9 +40,9 @@ if [ ! -e "/dev/fdeion" -o ! -e "/dev/ftg340" ];then
         sudo rm /tmp/vendorimg/etc/init/android.hardware.graphics.allocator@4.0-service.img.rc 1>/dev/null 2>&1
     fi
     if [ ! -e "/dev/ftg340" ];then
-        sudo rm /tmp/vendorimg/etc/vintf/manifest/android.hardware.graphics.mapper@4.0.ftg.xml 1>/dev/null 2>&1
-        sudo rm /tmp/vendorimg/etc/vintf/manifest/android.hardware.graphics.allocator@4.0.ftg.xml 1>/dev/null 2>&1
-        sudo rm /tmp/vendorimg/etc/init/android.hardware.graphics.allocator@4.0-service.ftg.rc 1>/dev/null 2>&1
+        sudo rm /tmp/vendorimg/etc/vintf/manifest/mapper.ftg.xml 1>/dev/null 2>&1
+        sudo rm /tmp/vendorimg/etc/vintf/manifest/android.hardware.graphics.allocator.ftg.xml 1>/dev/null 2>&1
+        sudo rm /tmp/vendorimg/etc/init/android.hardware.graphics.allocator-service.ftg.rc 1>/dev/null 2>&1
     fi
 	sudo umount /tmp/vendorimg
 	sudo rmdir /tmp/vendorimg 
