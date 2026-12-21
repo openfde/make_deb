@@ -1,5 +1,14 @@
 #!/bin/bash
 
+# root 下直接执行命令，非 root 下才真正调用 sudo
+function sudo() {
+	if [ "$(id -u)" -eq 0 ];then
+		"$@"
+	else
+		command sudo "$@"
+	fi
+}
+
 echo "first: update the source of debs"
 fde_version=`sudo apt search openfde 2>/dev/null |grep openfde -w |awk -F " " '{print $2}'`
 if [ -z "$fde_version" ];then

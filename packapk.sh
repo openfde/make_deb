@@ -1,5 +1,14 @@
 #!/bin/bash
 
+# root 下直接执行命令，非 root 下才真正调用 sudo
+function sudo() {
+	if [ "$(id -u)" -eq 0 ];then
+		"$@"
+	else
+		command sudo "$@"
+	fi
+}
+
 
 
 sudo rm -rf vendorimg systemimg
