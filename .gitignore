@@ -2,6 +2,7 @@ debian/openfde14*
 debian/openfde*
 *fde.tar
 waydroidlist
+fdelist
 system.img
 systemimg
 vendor.img

@@ -182,7 +182,14 @@ sed -i "1s/(.*)/($ver-$verDate$verID$verNum)/" ${dst}/debian/changelog
 
 #step 1 tar fde
 echo "Step 1: will tar file from the below list"
-tar -zcvpf $dst/fde.tar -T list/fde.list
+# fde-renderer 只在 11/14 版本打包，17 版本不需要；默认不在 fde.list 中，
+# 这里从 fde.list 生成独立的 fdelist 再按需 echo 追加，不修改被 git 追踪的 fde.list
+fde_list=list/fdelist
+cp -f list/fde.list $fde_list
+if [ "$openfde17" -ne 1 ];then
+	echo "/usr/bin/fde-renderer" >> $fde_list
+fi
+tar -zcvpf $dst/fde.tar -T $fde_list
 d=`date +%Y%m%d`
 echo "sed images for ro.openfde.version"
 sudo sed -i "/ro.openfde.version/s/ro.openfde.version.*/ro.openfde.version=$ver-$d\")/" /usr/lib/waydroid/tools/helpers/images.py 
