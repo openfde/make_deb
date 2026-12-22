@@ -241,7 +241,12 @@ tar -cvpf -  -C $dst fde.tar  waydroid.tar |xz -T0 > debian/$tarfile
 #step 5 make debs
 dst_dir=`ls debian/ -nl |grep ^d |grep openfde* |awk -F " " '{print $NF}' |tr -d " "`
 pushd debian/$dst_dir
-sudo DEB_BUILD_OPTIONS="parallel=4" XZ_DEFAULTS="-T0" dpkg-buildpackage -us -uc
+# root 下不能用自定义 sudo 函数转交前置环境变量赋值（会被当成命令执行），直接运行
+if [ "$(id -u)" -eq 0 ];then
+	DEB_BUILD_OPTIONS="parallel=4" XZ_DEFAULTS="-T0" dpkg-buildpackage -us -uc
+else
+	sudo DEB_BUILD_OPTIONS="parallel=4" XZ_DEFAULTS="-T0" dpkg-buildpackage -us -uc
+fi
 if [ $? != 0 ];then
 	echo "Error: make deb failed."
 	popd
