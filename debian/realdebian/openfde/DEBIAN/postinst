@@ -1,5 +1,51 @@
 #!/bin/bash
 
+# Report exact extraction progress using GNU tar checkpoints.
+# The denominator is the uncompressed (tar stream) size recorded in the xz
+# stream index, read instantly by `xz --robot --list` without decompressing;
+# ${archive}.size may be supplied as a fallback for other compression formats.
+# Each checkpoint means TAR_CHECKPOINT * CKPT records of the uncompressed
+# stream have been read, so the percentage is linear with extraction progress.
+# Usage: extract_with_progress <archive.xz> <from> <to>
+extract_with_progress() {
+	local archive="$1" from="$2" to="$3"
+	local total record=10240 ckpt=1000 helper rc
+
+	total=$(xz --robot --list "$archive" 2>/dev/null | awk -F '\t' '/^file/{print $5; exit}')
+	case "$total" in
+		''|*[!0-9]*) total=$(cat "${archive}.size" 2>/dev/null) ;;
+	esac
+	if ! tar --version 2>/dev/null | grep -q 'GNU tar' || [ -z "$total" ] || [ "$total" -le 0 ]; then
+		sudo tar -xf "$archive" -C /
+		return
+	fi
+
+	helper=$(mktemp /tmp/fde_progress.XXXXXX.sh)
+	cat > "$helper" <<'EOF'
+#!/bin/sh
+TAR_CHECKPOINT=${TAR_CHECKPOINT:-0}
+last=$(tail -n 1 "$PROGRESS_FILE" 2>/dev/null)
+case "$last" in ''|*[!0-9]*) last=$FROM ;; esac
+pct=$(( FROM + (TO - FROM) * TAR_CHECKPOINT * CKPT_BYTES / TOTAL_SIZE ))
+[ "$pct" -ge "$TO" ] && pct=$((TO - 1))
+if [ "$pct" -gt "$last" ]; then
+	echo "$pct" >> "$PROGRESS_FILE"
+fi
+EOF
+	chmod +x "$helper"
+
+	sudo bash -c '
+		export PROGRESS_FILE=/tmp/fde_installing_process
+		export FROM="$2" TO="$3" TOTAL_SIZE="$4" CKPT_BYTES="$5" HELPER="$7"
+		trap "rm -f \"$HELPER\"" EXIT
+		tar --record-size="$CKPT_BYTES" --checkpoint="$6" \
+		    --checkpoint-action="exec=$HELPER" -xf "$1" -C /
+	' _ "$archive" "$from" "$to" "$total" "$record" "$ckpt" "$helper"
+	rc=$?
+	rm -f "$helper"
+	return "$rc"
+}
+
 #step 1 install fde
 echo 10 > /tmp/fde_installing_process
 if [ -e /usr/bin/fde_ctrl ];then
@@ -21,7 +67,7 @@ if [ -e /usr/bin/waydroid ];then
 	sudo mv /var/lib/waydroid /tmp/waydroid 1>/dev/null 2>&1 && sudo rm -rf /tmp/waydroid 1>/dev/null 2>&1
 fi
 
-sudo tar -xf /usr/openfde/waydroid_image.tar -C /
+extract_with_progress /usr/openfde/waydroid_image.tar 15 35
 echo 35 >> /tmp/fde_installing_process
 sudo rm -rf /usr/openfde/waydroid_image.tar
 echo 40 >> /tmp/fde_installing_process
@@ -52,7 +98,6 @@ sudo tar -xf /usr/openfde/waydroid.tar -C /
 echo 45 >> /tmp/fde_installing_process
 sudo rm -rf /usr/openfde/waydroid.tar
 echo 50 >> /tmp/fde_installing_process
-
 
 sudo PIP_BREAK_SYSTEM_PACKAGES=1 pip3 install pyclip --no-index --find-links=/usr/lib/waydroid/wheel
 echo 80 >> /tmp/fde_installing_process
