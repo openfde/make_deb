@@ -96,11 +96,10 @@ sudo rm -rf list/waydroidlist
 sudo find /usr -name "gbinder.cpython*-linux-gnu.so" >> list/waydroidlist
 
 if [ ! -e "/etc/lsb-release" ];then
-	uname -a |grep Debian 1>/dev/null 2>&1
-	if [ $? = 0 ];then
+	source /etc/os-release
+	if [ "$ID" = "debian" ];then
 		DISTRIB_ID="Debian"
 	fi
-	source /etc/os-release
 else
 	source /etc/lsb-release
 fi
